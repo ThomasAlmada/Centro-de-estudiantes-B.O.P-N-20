@@ -29,6 +29,10 @@ const AppContent: React.FC = () => {
     }
     
     const handleSetView = (view: View) => {
+        if (view === 'userManagement' && !PRESIDENT_ONLY_ROLES.includes(currentUser.role)) {
+            setCurrentView('dashboard'); // Prevent access and redirect
+            return;
+        }
         setSelectedElection(null); // Reset election view when changing main view
         setCurrentView(view);
     }
@@ -56,21 +60,21 @@ const AppContent: React.FC = () => {
             case 'downloads':
                 return <Downloads />;
             case 'userManagement':
-                // Role-based access control for the view itself
+                // Double-check for safety, though handleSetView should prevent this
                 return PRESIDENT_ONLY_ROLES.includes(currentUser.role) 
                     ? <UserManagement /> 
-                    : <Dashboard setView={handleSetView} />; // Redirect if not authorized
+                    : <Dashboard setView={handleSetView} />;
             default:
                 return <Dashboard setView={handleSetView} />;
         }
     };
 
     return (
-        <div className="flex h-screen bg-slate-100 font-sans">
+        <div className="flex h-screen bg-slate-900 font-sans">
             <Sidebar currentView={currentView} setView={handleSetView} isOpen={isSidebarOpen} setOpen={setSidebarOpen} />
             <div className={`flex-1 flex flex-col transition-all duration-300 ${isSidebarOpen ? 'ml-64' : 'ml-20'}`}>
                 <Header sidebarOpen={isSidebarOpen} toggleSidebar={() => setSidebarOpen(!isSidebarOpen)} />
-                <main className="flex-1 p-6 overflow-y-auto">
+                <main className="flex-1 p-8 overflow-y-auto">
                     {renderView()}
                 </main>
             </div>

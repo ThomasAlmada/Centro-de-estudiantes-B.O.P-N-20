@@ -89,6 +89,17 @@ const dataService = {
         dataService._setData(DATA_KEYS.DOCUMENTS, [...docs, doc]);
     },
     
+    getRecentActivity: (): (NewsArticle | Document)[] => {
+        const news = dataService.getNews().slice(0, 3).map(n => ({...n, type: 'news'}));
+        const docs = dataService.getDocuments().slice(0, 3).map(d => ({...d, type: 'document'}));
+        
+        const combined = [...news, ...docs];
+
+        // Assuming docs don't have a date, we can sort news first, or just interleave.
+        // For simplicity, showing latest news first. A proper implementation would need dates on docs.
+        return combined.slice(0, 4); 
+    },
+
     // --- Positions ---
     getPositions: (): Position[] => {
         const mainPositions = dataService._getData<Position>(DATA_KEYS.POSITIONS);

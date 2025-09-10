@@ -1,83 +1,137 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import dataService from '../services/dataService';
-import { View, Role, User, NewsArticle } from '../types';
+import { View, Role, User, NewsArticle, Document, Election, ElectionStatus } from '../types';
 
 interface DashboardProps {
     setView: (view: View) => void;
 }
 
+const StatCard: React.FC<{ name: string, value: string | number, icon: string }> = ({ name, value, icon }) => (
+    <div className="p-6 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent-green/10">
+        <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+                <span className="text-sm font-medium text-slate-400">{name}</span>
+                <span className="text-3xl font-bold text-slate-100">{value}</span>
+            </div>
+            <div className="p-3 text-white bg-accent-green rounded-full shadow-lg">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={icon}></path></svg>
+            </div>
+        </div>
+    </div>
+);
+
 const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
     const { currentUser } = useAuth();
-    const [users, setUsers] = useState<User[]>([]);
-    const [news, setNews] = useState<NewsArticle[]>([]);
+    const [stats, setStats] = useState({ users: 0, news: 0, delegates: 0 });
+    const [recentActivity, setRecentActivity] = useState<(NewsArticle | Document)[]>([]);
+    const [activeElections, setActiveElections] = useState<Election[]>([]);
 
     useEffect(() => {
-        setUsers(dataService.getUsers());
-        setNews(dataService.getNews());
+        const users = dataService.getUsers();
+        const news = dataService.getNews();
+        setStats({
+            users: users.length,
+            news: news.length,
+            delegates: users.filter(u => u.role === Role.Delegado).length
+        });
+        setRecentActivity(dataService.getRecentActivity() as any);
+        setActiveElections(dataService.getElections().filter(e => e.status === ElectionStatus.Active));
     }, []);
     
-    const stats = [
-        { name: 'Total de Estudiantes', value: users.length, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a3.002 3.002 0 013.413-2.143m-3.413 2.143c-.418 1.105.08 2.36.953 3.164m-3.413-2.143a3.002 3.002 0 003.413 2.143' },
-        { name: 'Noticias Publicadas', value: news.length, icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3h2m-4 3H9m-4 4h2m-4 4h2m4-8h2' },
-        { name: 'Delegados Activos', value: users.filter(u => u.role === Role.Delegado).length, icon: 'M16 7a4 4 0 11-8-0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
+    const statItems = [
+        { name: 'Total de Estudiantes', value: stats.users, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a3.002 3.002 0 013.413-2.143m-3.413 2.143c-.418 1.105.08 2.36.953 3.164m-3.413-2.143a3.002 3.002 0 003.413 2.143' },
+        { name: 'Noticias Publicadas', value: stats.news, icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3h2m-4 3H9m-4 4h2m-4 4h2m4-8h2' },
+        { name: 'Delegados Activos', value: stats.delegates, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
     ];
 
     const quickLinks = [
-        { name: 'Registrar Asistencia', view: 'attendance' as View, icon: 'M17 3h-2a2 2 0 00-2 2v14a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2zM7 3H5a2 2 0 00-2 2v14a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2z' },
-        { name: 'Ver Alumnos', view: 'students' as View, icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21v-1a6 6 0 00-1-3.729' },
+        { name: 'Asistencia', view: 'attendance' as View, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+        { name: 'Alumnos', view: 'students' as View, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a3.002 3.002 0 013.413-2.143m-3.413 2.143c-.418 1.105.08 2.36.953 3.164m-3.413-2.143a3.002 3.002 0 003.413 2.143' },
         { name: 'Publicar Noticia', view: 'news' as View, icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
-        { name: 'Votaciones', view: 'elections' as View, icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' }
+        { name: 'Votaciones', view: 'elections' as View, icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' }
     ];
 
-    return (
-        <div>
-            <h1 className="text-3xl font-bold text-slate-800">Bienvenido, {currentUser?.nombreCompleto}</h1>
-            <p className="mt-1 text-slate-600">Resumen del sistema del Centro de Estudiantes.</p>
+    const activityIcon = (item: any) => 'title' in item ? 
+        'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3h2m-4 3H9m-4 4h2m-4 4h2m4-8h2' :
+        'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z';
 
-            <div className="grid grid-cols-1 gap-6 mt-6 sm:grid-cols-2 lg:grid-cols-3">
-                {stats.map((item, index) => (
-                    <div key={index} className="p-6 bg-white rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl">
-                        <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-sm font-medium text-slate-500">{item.name}</span>
-                                <span className="text-3xl font-bold text-slate-900">{item.value}</span>
-                            </div>
-                            <div className="p-3 text-white bg-primary-500 rounded-full">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon}></path></svg>
-                            </div>
-                        </div>
-                    </div>
+    return (
+        <div className="space-y-8">
+            <div>
+                <h1 className="text-3xl font-bold text-slate-100">Bienvenido, {currentUser?.nombreCompleto}</h1>
+                <p className="mt-1 text-slate-400">Resumen del sistema del Centro de Estudiantes.</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {statItems.map((item, index) => (
+                    <StatCard key={index} name={item.name} value={item.value} icon={item.icon} />
                 ))}
             </div>
 
-            <div className="mt-8">
-                <h2 className="text-xl font-semibold text-slate-800">Accesos Rápidos</h2>
-                <div className="grid grid-cols-2 gap-4 mt-4 md:grid-cols-4">
-                    {quickLinks.map((link, index) => (
-                        <button key={index} onClick={() => setView(link.view)} className="flex flex-col items-center justify-center p-6 text-slate-700 bg-white rounded-lg shadow-md hover:bg-slate-50 hover:text-primary-600 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                             <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={link.icon}></path></svg>
-                            <span className="font-medium text-center">{link.name}</span>
-                        </button>
-                    ))}
-                </div>
-            </div>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                    <h2 className="text-xl font-semibold text-slate-200">Acciones Rápidas</h2>
+                    <div className="grid grid-cols-2 gap-4 mt-4 md:grid-cols-4">
+                        {quickLinks.map((link, index) => (
+                            <button key={index} onClick={() => setView(link.view)} className="flex flex-col items-center justify-center p-6 text-slate-300 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-all duration-300 hover:bg-slate-700 hover:text-accent-green hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent-green/10">
+                                <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={link.icon}></path></svg>
+                                <span className="font-medium text-center">{link.name}</span>
+                            </button>
+                        ))}
+                    </div>
 
-             <div className="mt-8">
-                <h2 className="text-xl font-semibold text-slate-800">Últimas Noticias</h2>
-                <div className="mt-4 space-y-4">
-                    {news.slice(0, 3).map(article => (
-                        <div key={article.id} className="p-4 bg-white rounded-lg shadow-md">
-                            <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-slate-800">{article.title}</h3>
-                                <span className="text-xs text-slate-500">{new Date(article.date).toLocaleDateString()}</span>
-                            </div>
-                            <p className="mt-2 text-sm text-slate-600">{article.content}</p>
+                    <div className="mt-8">
+                        <h2 className="text-xl font-semibold text-slate-200">Votaciones en Curso</h2>
+                        <div className="mt-4 space-y-4">
+                            {activeElections.length > 0 ? activeElections.map(election => {
+                                const totalVoters = dataService.getUsers().filter(u => u.role !== Role.Estudiante && u.role !== Role.ProfesorAsesor).length;
+                                const votersPresent = totalVoters - (election.absentUserIds?.length || 0);
+                                const votesCast = election.votes.length;
+                                const progress = votersPresent > 0 ? (votesCast / votersPresent) * 100 : 0;
+                                return (
+                                <div key={election.id} className="p-4 bg-slate-800 rounded-lg ring-1 ring-white/10">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-sm font-medium text-slate-300 truncate max-w-xs">{election.ordenDelDia}</p>
+                                            <div className="flex justify-between items-center text-xs text-slate-400 mt-2">
+                                                <span>Participación: {votesCast}/{votersPresent}</span>
+                                            </div>
+                                            <div className="w-full bg-slate-700 rounded-full h-1.5 mt-1">
+                                                <div className="bg-accent-green h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
+                                            </div>
+                                        </div>
+                                        <button onClick={() => setView('elections')} className="ml-4 px-3 py-1 text-sm font-medium text-white transition-colors duration-200 rounded-md bg-accent-green hover:bg-green-500">
+                                            Votar
+                                        </button>
+                                    </div>
+                                </div>
+                            )}) : (
+                                <div className="p-6 mt-4 text-center bg-slate-800 rounded-lg ring-1 ring-white/10">
+                                    <p className="text-slate-400">No hay votaciones activas.</p>
+                                </div>
+                            )}
                         </div>
-                    ))}
+                    </div>
+                </div>
+
+                <div className="lg:col-span-1">
+                    <h2 className="text-xl font-semibold text-slate-200">Actividad Reciente</h2>
+                    <div className="mt-4 space-y-3">
+                        {recentActivity.map((item: any) => (
+                            <div key={item.id} className="flex items-center p-3 bg-slate-800 rounded-lg ring-1 ring-white/10">
+                                <div className="p-2 mr-3 bg-slate-700 rounded-full text-accent-green">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={activityIcon(item)}></path></svg>
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-slate-300 truncate">{'title' in item ? item.title : item.name}</p>
+                                    <p className="text-xs text-slate-400">{'author' in item ? `Por ${item.author}` : item.category}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
-
         </div>
     );
 };

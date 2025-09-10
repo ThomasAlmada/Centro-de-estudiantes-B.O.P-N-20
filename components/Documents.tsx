@@ -54,43 +54,43 @@ const Documents: React.FC = () => {
     const allCategories = Object.keys(categoryIcons);
 
     return (
-        <div>
+        <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-800">Documentos Oficiales</h1>
-                    <p className="mt-1 text-slate-600">Consulta y descarga actas, resoluciones, formularios y estatutos.</p>
+                    <h1 className="text-3xl font-bold text-slate-100">Documentos Oficiales</h1>
+                    <p className="mt-1 text-slate-400">Consulta y descarga actas, resoluciones, formularios y estatutos.</p>
                 </div>
                 {canUpload && (
-                    <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 font-medium text-white transition-colors duration-200 rounded-md shadow-sm bg-primary-600 hover:bg-primary-700">
+                    <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 font-medium text-white transition-transform duration-200 rounded-md shadow-sm bg-accent-green hover:bg-green-500 active:scale-95">
                         Subir Documento
                     </button>
                 )}
             </div>
 
-            <div className="mt-6 space-y-6">
+            <div className="space-y-8">
                 {allCategories.map(category => {
                     const filteredDocs = documents.filter(doc => doc.category === category);
                     return (
                         <div key={category}>
-                            <h2 className="text-xl font-semibold text-slate-800">{category}</h2>
+                            <h2 className="text-xl font-semibold text-slate-200">{category}</h2>
                             {filteredDocs.length > 0 ? (
-                                <div className="mt-4 space-y-3">
+                                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {filteredDocs.map(doc => (
-                                        <a href={doc.url} download key={doc.id} className="flex items-center justify-between p-4 bg-white rounded-lg shadow-md transition-all duration-300 hover:shadow-lg hover:bg-slate-50">
+                                        <a href={doc.url} download key={doc.id} className="group flex items-center justify-between p-4 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-all duration-300 hover:ring-accent-green hover:-translate-y-1">
                                             <div className="flex items-center">
-                                                <div className="p-2 mr-4 text-primary-600 bg-primary-100 rounded-full">
+                                                <div className="p-2 mr-4 text-accent-green bg-accent-green/20 rounded-full">
                                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={categoryIcons[doc.category]}></path></svg>
                                                 </div>
-                                                <span className="font-medium text-slate-700">{doc.name}</span>
+                                                <span className="font-medium text-slate-300">{doc.name}</span>
                                             </div>
-                                            <div className="text-slate-400 group-hover:text-primary-600">
+                                            <div className="text-slate-500 group-hover:text-accent-green transition-colors">
                                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                             </div>
                                         </a>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="p-4 mt-2 text-sm text-center bg-white border border-dashed rounded-lg text-slate-500 border-slate-300">
+                                <div className="p-4 mt-2 text-sm text-center bg-slate-800 border border-dashed rounded-lg text-slate-500 border-slate-700">
                                     No hay documentos en esta categoría.
                                 </div>
                             )}
@@ -100,26 +100,26 @@ const Documents: React.FC = () => {
             </div>
             
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                    <div className="w-full max-w-lg p-6 bg-white rounded-lg">
-                        <h2 className="text-2xl font-bold">Subir Nuevo Documento</h2>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 backdrop-blur-sm">
+                    <div className="w-full max-w-lg p-6 bg-slate-800 rounded-lg ring-1 ring-white/10">
+                        <h2 className="text-2xl font-bold text-slate-100">Subir Nuevo Documento</h2>
                         <form onSubmit={handleUpload} className="mt-4 space-y-4">
                             <div>
-                                <label htmlFor="docName" className="block text-sm font-medium">Nombre del Documento</label>
-                                <input type="text" id="docName" value={newDocument.name} onChange={e => setNewDocument({...newDocument, name: e.target.value})} className="w-full p-2 mt-1 border rounded-md border-slate-300 focus:ring-primary-500 focus:border-primary-500" required />
+                                <label htmlFor="docName" className="block text-sm font-medium text-slate-300">Nombre del Documento</label>
+                                <input type="text" id="docName" value={newDocument.name} onChange={e => setNewDocument({...newDocument, name: e.target.value})} className="w-full p-2 mt-1 bg-slate-700 text-slate-200 border rounded-md border-slate-600 focus:ring-accent-green focus:border-accent-green" required />
                             </div>
                             <div>
-                                <label htmlFor="docCategory" className="block text-sm font-medium">Categoría</label>
-                                <select id="docCategory" value={newDocument.category} onChange={e => setNewDocument({...newDocument, category: e.target.value as any})} className="w-full p-2 mt-1 border rounded-md border-slate-300 focus:ring-primary-500 focus:border-primary-500">
+                                <label htmlFor="docCategory" className="block text-sm font-medium text-slate-300">Categoría</label>
+                                <select id="docCategory" value={newDocument.category} onChange={e => setNewDocument({...newDocument, category: e.target.value as any})} className="w-full p-2 mt-1 bg-slate-700 text-slate-200 border rounded-md border-slate-600 focus:ring-accent-green focus:border-accent-green">
                                     <option value="Asamblea">Asamblea</option>
                                     <option value="Reglamentos">Reglamentos</option>
                                     <option value="Formularios">Formularios</option>
                                     <option value="Compromisos">Compromisos</option>
                                 </select>
                             </div>
-                            <div className="flex justify-end space-x-4">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-slate-700 bg-slate-200 rounded-md hover:bg-slate-300 transition-colors" disabled={isLoading}>Cancelar</button>
-                                <button type="submit" className="flex items-center justify-center px-4 py-2 text-white bg-primary-600 rounded-md hover:bg-primary-700 transition-colors disabled:bg-primary-400" disabled={isLoading}>
+                            <div className="flex justify-end pt-4 space-x-4 border-t border-slate-700">
+                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 font-medium text-slate-200 bg-slate-600 rounded-md hover:bg-slate-500 transition-colors" disabled={isLoading}>Cancelar</button>
+                                <button type="submit" className="flex items-center justify-center px-4 py-2 font-medium text-white bg-accent-green rounded-md hover:bg-green-500 transition-colors disabled:bg-green-400/50" disabled={isLoading}>
                                      {isLoading && <svg className="w-5 h-5 mr-2 -ml-1 text-white animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>}
                                      {isLoading ? 'Subiendo...' : 'Subir'}
                                 </button>

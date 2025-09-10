@@ -5,18 +5,18 @@ import { bop20Logo } from '../assets/logo';
 import { DELEGATE_LAYOUT } from '../constants';
 
 const Tooltip: React.FC<{ position: Position; user: User }> = ({ position, user }) => (
-    <div className="absolute bottom-full mb-2 w-64 bg-slate-800 text-white text-sm rounded-lg shadow-lg p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
-        <h3 className="font-bold text-base border-b border-slate-600 pb-1 mb-2">{position.cargo}</h3>
+    <div className="absolute bottom-full mb-2 w-64 bg-slate-900 text-white text-sm rounded-lg shadow-lg p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 ring-1 ring-white/10">
+        <h3 className="font-bold text-base border-b border-slate-700 pb-1 mb-2 text-accent-green">{position.cargo}</h3>
         <p className="font-semibold">{user.nombreCompleto}</p>
-        <p className="text-slate-300">DNI: {user.dni}</p>
-        <p className="text-slate-300">Curso: {user.curso}</p>
-        <div className="mt-2 pt-2 border-t border-slate-600">
+        <p className="text-slate-400">DNI: {user.dni}</p>
+        <p className="text-slate-400">Curso: {user.curso}</p>
+        <div className="mt-2 pt-2 border-t border-slate-700">
             <h4 className="font-semibold">Tareas:</h4>
-            <ul className="list-disc list-inside text-slate-300">
+            <ul className="list-disc list-inside text-slate-400">
                 {position.tareas.map((t, i) => <li key={i}>{t}</li>)}
             </ul>
         </div>
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[-8px] w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-slate-800"></div>
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[-8px] w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-slate-900"></div>
     </div>
 );
 
@@ -39,8 +39,8 @@ const Seat: React.FC<{ label: string; position?: Position; user?: User | null; c
     }
 
     const stateStyle = isOccupied 
-        ? "bg-slate-700 text-white hover:bg-primary-600 hover:shadow-xl cursor-pointer"
-        : "bg-slate-200 text-slate-500 border-2 border-dashed border-slate-400 cursor-not-allowed";
+        ? "bg-slate-700 text-white hover:bg-accent-green hover:shadow-2xl hover:shadow-accent-green/20 cursor-pointer ring-1 ring-white/10"
+        : "bg-slate-800 text-slate-500 border-2 border-dashed border-slate-600 cursor-not-allowed";
 
     return (
         <div className={`group ${baseStyle} ${typeStyle} ${stateStyle} ${className}`}>
@@ -53,7 +53,7 @@ const Seat: React.FC<{ label: string; position?: Position; user?: User | null; c
 const Flag: React.FC<{ type: 'argentina' | 'misiones' }> = ({ type }) => {
     if (type === 'argentina') {
         return (
-            <div className="w-12 h-8 border border-slate-300">
+            <div className="w-12 h-8 border border-slate-600">
                 <div className="h-1/3 bg-cyan-400"></div>
                 <div className="h-1/3 bg-white"></div>
                 <div className="h-1/3 bg-cyan-400"></div>
@@ -62,7 +62,7 @@ const Flag: React.FC<{ type: 'argentina' | 'misiones' }> = ({ type }) => {
     }
     // Misiones Flag
     return (
-        <div className="w-12 h-8 border border-slate-300">
+        <div className="w-12 h-8 border border-slate-600">
             <div className="h-1/3 bg-red-600"></div>
             <div className="h-1/3 bg-blue-800"></div>
             <div className="h-1/3 bg-white"></div>
@@ -88,16 +88,18 @@ const Positions: React.FC = () => {
     ];
     
     return (
-        <div>
-            <h1 className="text-3xl font-bold text-slate-800">Organigrama de Cargos</h1>
-            <p className="mt-1 text-slate-600">Representación visual del Centro de Estudiantes. Pasa el cursor sobre un cargo para ver detalles.</p>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold text-slate-100">Organigrama de Cargos</h1>
+                <p className="mt-1 text-slate-400">Representación visual del Centro de Estudiantes. Pasa el cursor sobre un cargo para ver detalles.</p>
+            </div>
 
-            <div className="flex flex-col items-center justify-center p-4 mt-6 bg-slate-200 rounded-lg shadow-inner overflow-x-auto min-w-full">
+            <div className="flex flex-col items-center justify-center p-4 mt-6 bg-slate-800 rounded-lg shadow-inner ring-1 ring-white/10 overflow-x-auto min-w-full">
                 <div className="relative space-y-4 w-full max-w-5xl mx-auto flex flex-col items-center">
                     
-                    <div className="absolute inset-0 flex flex-col items-center justify-center opacity-25 pointer-events-none z-0">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center opacity-10 pointer-events-none z-0">
                         <img src={bop20Logo} alt="Logo B.O.P. N.º 20" className="w-48 h-48" />
-                        <p className="font-extrabold text-slate-700 text-center mt-2 text-lg">
+                        <p className="font-extrabold text-slate-500 text-center mt-2 text-lg">
                            CENTRO DE ESTUDIANTES B.O.P. N°20
                            <br/>
                            VOCES ESTUDIANTIL
@@ -117,7 +119,7 @@ const Positions: React.FC = () => {
                     </div>
 
                     {/* Vocal Seats */}
-                    <div className="w-full h-px bg-slate-300 my-4"></div>
+                    <div className="w-full h-px bg-slate-700 my-4"></div>
                      <div className="relative z-10 space-y-2 w-full flex flex-col items-center">
                         {vocalRows.map((row, rowIndex) => (
                             <div key={rowIndex} className="flex justify-center items-center gap-2 flex-wrap">

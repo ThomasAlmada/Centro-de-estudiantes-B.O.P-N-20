@@ -11,7 +11,6 @@ const Login: React.FC = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-        // Initialize data if it's the first run
         dataService.init(); 
 
         if (!login(dni)) {
@@ -20,14 +19,14 @@ const Login: React.FC = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-slate-100">
-            <div className="w-full max-w-md p-8 space-y-8 bg-white rounded-2xl shadow-lg">
+        <div className="flex items-center justify-center min-h-screen bg-slate-900">
+            <div className="w-full max-w-md p-8 space-y-8 bg-slate-800 rounded-2xl shadow-2xl shadow-slate-950/50 ring-1 ring-white/10">
                 <div className="text-center">
-                    <img src={bop20Logo} alt="Logo B.O.P. N.º 20" className="w-28 h-28 mx-auto" />
-                    <h2 className="mt-6 text-3xl font-bold text-slate-900">
+                    <img src={bop20Logo} alt="Logo B.O.P. N.º 20" className="w-28 h-28 mx-auto bg-slate-200 rounded-full p-2" />
+                    <h2 className="mt-6 text-3xl font-bold text-slate-100">
                         Centro de Estudiantes B.O.P. N°20
                     </h2>
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p className="mt-2 text-sm text-slate-400">
                         Ingrese su DNI para acceder al sistema
                     </p>
                 </div>
@@ -39,21 +38,21 @@ const Login: React.FC = () => {
                             type="text"
                             autoComplete="off"
                             required
-                            className="relative block w-full px-4 py-3 text-slate-900 placeholder-slate-500 border border-slate-300 rounded-md appearance-none focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                            className="relative block w-full px-4 py-3 bg-slate-700 text-slate-100 placeholder-slate-400 border border-slate-600 rounded-md appearance-none focus:outline-none focus:ring-2 focus:ring-accent-green focus:border-accent-green sm:text-sm"
                             placeholder="DNI (sin puntos)"
                             value={dni}
                             onChange={(e) => setDni(e.target.value)}
                         />
                     </div>
                      {error && (
-                        <div className="p-3 text-sm text-center text-red-700 bg-red-100 rounded-md">
+                        <div className="p-3 text-sm text-center text-red-300 bg-red-500/20 rounded-md border border-red-500/30">
                             {error}
                         </div>
                     )}
                     <div>
                         <button
                             type="submit"
-                            className="relative flex justify-center w-full px-4 py-3 text-sm font-medium text-white transition-colors duration-300 border border-transparent rounded-md shadow-sm bg-primary-600 group hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className="relative flex justify-center w-full px-4 py-3 text-sm font-medium text-white transition-transform duration-300 border border-transparent rounded-md shadow-sm bg-accent-green group hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-800 focus:ring-accent-green active:scale-95"
                         >
                             Iniciar Sesión
                         </button>
