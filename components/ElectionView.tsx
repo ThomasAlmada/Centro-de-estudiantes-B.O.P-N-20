@@ -11,25 +11,26 @@ interface ElectionViewProps {
     onBack: () => void;
 }
 
-const Seat: React.FC<{ label: string; user: User | null; status: VoterStatus; className?: string; type?: 'delegate' | 'officer' }> = ({ label, user, status, className = '', type = 'delegate' }) => {
-    const baseStyle = "relative flex items-center justify-center font-bold rounded-full transition-all duration-300 text-center";
-    let typeStyle = "w-16 h-16 text-sm p-1";
+const Seat: React.FC<{ label: string; user: User | null; status: VoterStatus; className?: string; type?: 'delegate' | 'officer' | 'vocal' | 'special'; style?: React.CSSProperties }> = ({ label, user, status, className = '', type = 'delegate', style }) => {
+    const baseStyle = "relative flex items-center justify-center font-bold rounded-full transition-all duration-300 text-center shadow-md";
+    let typeStyle = "w-16 h-16 text-xs";
 
-    if (type === 'officer') typeStyle = "w-24 h-24 text-sm p-1 shadow-lg";
+    if (type === 'vocal') typeStyle = "w-14 h-14 text-xs";
+    if (type === 'officer' || type === 'special') typeStyle = "w-20 h-20 text-xs p-1";
 
     const stateColorClass: Record<string, string> = {
-        [VoteChoice.Affirmative]: 'bg-accent-green text-white shadow-lg ring-2 ring-white/50',
-        [VoteChoice.Negative]: 'bg-accent-red text-white shadow-lg ring-2 ring-white/50',
-        [VoteChoice.Abstention]: 'bg-accent-amber text-slate-800 shadow-lg ring-2 ring-white/50',
-        [VoteChoice.NotVoted]: 'bg-slate-600 text-slate-200 cursor-pointer hover:bg-slate-500 ring-1 ring-white/10',
-        'AUSENTE': 'bg-slate-700 text-slate-500 line-through decoration-2 cursor-not-allowed',
-        'VACANTE': 'bg-slate-800 text-slate-500 border-2 border-dashed border-slate-600 cursor-not-allowed'
+        [VoteChoice.Affirmative]: 'bg-green-500 text-white ring-2 ring-offset-2 ring-green-600',
+        [VoteChoice.Negative]: 'bg-rose-500 text-white ring-2 ring-offset-2 ring-rose-600',
+        [VoteChoice.Abstention]: 'bg-amber-400 text-slate-800 ring-2 ring-offset-2 ring-amber-500',
+        [VoteChoice.NotVoted]: 'bg-white text-slate-800 cursor-pointer hover:bg-slate-200 ring-1 ring-slate-300',
+        'AUSENTE': 'bg-slate-200 text-slate-400 line-through decoration-2 cursor-not-allowed',
+        'VACANTE': 'bg-slate-100 text-slate-400 border-2 border-dashed border-slate-300 cursor-not-allowed'
     };
     
     const stateStyle = stateColorClass[status];
 
     const tooltipContent = user ? (
-      <div className="absolute bottom-full mb-2 w-48 bg-slate-900 text-white text-xs rounded-lg shadow-lg p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10 ring-1 ring-white/10">
+      <div className="absolute bottom-full mb-2 w-48 bg-slate-900 text-white text-xs rounded-lg shadow-lg p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
           <p className="font-bold">{user.nombreCompleto}</p>
           <p className="text-slate-400">{user.role}</p>
           <p className="mt-1 font-semibold">Estado: {status}</p>
@@ -38,7 +39,7 @@ const Seat: React.FC<{ label: string; user: User | null; status: VoterStatus; cl
     ) : null;
     
     return (
-        <div className={`group ${baseStyle} ${typeStyle} ${stateStyle} ${className}`}>
+        <div className={`group ${baseStyle} ${typeStyle} ${stateStyle} ${className}`} style={style}>
             <span>{status === 'VACANTE' ? 'Vacante' : label}</span>
             {tooltipContent}
         </div>
@@ -50,14 +51,20 @@ const ElectionView: React.FC<ElectionViewProps> = ({ election: initialElection, 
     const { addToast } = useToast();
     const [election, setElection] = useState<Election>(initialElection);
     const [allUsers, setAllUsers] = useState<User[]>([]);
+    const [positions, setPositions] = useState<any[]>([]);
     const [adminTab, setAdminTab] = useState<'pending' | 'absent'>('pending');
     
     const isAdmin = currentUser && ADMIN_ROLES.includes(currentUser.role);
     
-    const eligibleVoters = useMemo(() => allUsers.filter(u => u.role !== Role.Estudiante && u.role !== Role.ProfesorAsesor), [allUsers]);
+    const eligibleVoters = useMemo(() => {
+        return positions
+            .map(p => p.user)
+            .filter(user => user !== null && user.role !== Role.Estudiante && user.role !== Role.ProfesorAsesor) as User[];
+    }, [positions]);
 
     useEffect(() => {
         setAllUsers(dataService.getUsers());
+        setPositions(dataService.getPositions());
     }, []);
     
     const refreshElection = () => {
@@ -88,6 +95,17 @@ const ElectionView: React.FC<ElectionViewProps> = ({ election: initialElection, 
         return election.votes.find(v => v.userId === user.id)?.choice || VoteChoice.NotVoted;
     }
 
+    const getPositionAndUserByRole = (role: Role) => {
+        const position = positions.find(p => p.cargo === role);
+        return { position, user: position?.user };
+    }
+
+    const getDelegatePosition = (course: string, instance: number) => {
+        const delegatesForCourse = positions.filter(p => p.cargo.startsWith(`Delegado ${course}`));
+        const position = delegatesForCourse[instance];
+        return { position, user: position?.user };
+    };
+
     const results = useMemo(() => {
         return election.votes.reduce((acc, vote) => {
             if (vote.choice === VoteChoice.Affirmative) acc.affirmative++;
@@ -104,88 +122,116 @@ const ElectionView: React.FC<ElectionViewProps> = ({ election: initialElection, 
 
     return (
         <div className="space-y-6">
-             <button onClick={onBack} className="flex items-center text-sm font-medium text-accent-green hover:text-green-400 transition-colors">
+             <button onClick={onBack} className="flex items-center text-sm font-medium text-sky-600 hover:text-sky-500 transition-colors">
                 <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                 Volver a la lista de votaciones
             </button>
-            <div className="p-6 bg-slate-800 rounded-lg ring-1 ring-white/10">
-                <h1 className="text-xl font-bold text-slate-100">{election.ordenDelDia}</h1>
+            <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
+                <h1 className="text-xl font-bold text-slate-900">{election.ordenDelDia}</h1>
                 <div className="flex items-center mt-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${election.status === ElectionStatus.Active ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}`}>
+                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${election.status === ElectionStatus.Active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {election.status}
                     </span>
-                    <p className="ml-4 text-sm text-slate-400">Mayoría Requerida: <span className="font-bold text-slate-200">{election.requiredMajority} votos afirmativos</span></p>
+                    <p className="ml-4 text-sm text-slate-500">Mayoría Requerida: <span className="font-bold text-slate-700">{election.requiredMajority} votos afirmativos</span></p>
                 </div>
             </div>
 
             {election.status === ElectionStatus.Closed && (
-                <div className={`p-4 text-2xl font-bold text-center text-white rounded-lg shadow-2xl ${isApproved ? 'bg-accent-green shadow-accent-green/20' : 'bg-accent-red shadow-accent-red/20'}`}>
+                <div className={`p-4 text-2xl font-bold text-center text-white rounded-lg shadow-2xl ${isApproved ? 'bg-green-500' : 'bg-rose-500'}`}>
                     RESULTADO FINAL: {resultText}
                 </div>
             )}
             
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-                <div className="p-4 bg-slate-800 rounded-lg ring-1 ring-white/10 lg:col-span-3">
-                    <div className="flex flex-col items-center justify-center p-4 bg-slate-900 rounded-lg shadow-inner overflow-x-auto min-w-full">
-                         <div className="relative w-full max-w-5xl mx-auto flex flex-col items-center">
-                            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-10 pointer-events-none z-0">
-                                <img src={bop20Logo} alt="Logo B.O.P. N.º 20" className="w-48 h-48" />
+                <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg lg:col-span-3">
+                    <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 rounded-lg shadow-inner overflow-x-auto min-w-full">
+                         <div className="relative w-full max-w-6xl mx-auto flex flex-col items-center">
+                            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-5 pointer-events-none z-0">
+                                <img src={bop20Logo} alt="Logo B.O.P. N.º 20" className="w-64 h-64" />
                             </div>
-                            <div className="relative z-10 space-y-4 w-full flex flex-col items-center">
-                                {DELEGATE_LAYOUT.map((row, rowIndex) => (
-                                    <div key={rowIndex} className="flex justify-center items-center gap-3 flex-wrap">
-                                        {row.map(course => {
-                                            const delegateUser = allUsers.find(u => u.role === Role.Delegado && u.curso === course) || null;
-                                            return <Seat key={course} label={course} user={delegateUser} status={getVoterStatus(delegateUser)} />
+                           
+                            {/* Re-rendering based on constants to match Positions.tsx */}
+                            <div className="relative z-10 space-y-3 w-full flex flex-col items-center">
+                                {DELEGATE_LAYOUT.delegates.map((row, rowIndex) => (
+                                    <div key={rowIndex} className="flex justify-center items-center gap-2 flex-wrap">
+                                        {row.map((course, courseIndex) => {
+                                            const instance = row.slice(0, courseIndex).filter(c => c === course).length;
+                                            const { user } = getDelegatePosition(course, instance);
+                                            return <Seat key={`${course}-${courseIndex}`} label={course} user={user || null} status={getVoterStatus(user || null)} />
                                         })}
                                     </div>
                                 ))}
                             </div>
-                             <div className="relative z-10 flex justify-center items-end gap-6 w-full max-w-2xl mx-auto mt-8 pt-8 border-t-2 border-slate-700">
-                                {[Role.SecretarioGeneral, Role.Presidente, Role.Vicepresidente].map(role => {
-                                    const user = eligibleVoters.find(u => u.role === role);
-                                    if(!user) return null;
-                                    return <Seat key={user.id} label={user.role} user={user} status={getVoterStatus(user)} type="officer" />
-                                })}
+
+                             <div className="w-full h-px bg-slate-200 my-4"></div>
+                             <div className="relative z-10 space-y-2 w-full flex flex-col items-center">
+                                {DELEGATE_LAYOUT.vocals.map((row, rowIndex) => (
+                                    <div key={rowIndex} className="flex justify-center items-center gap-2 flex-wrap">
+                                        {row.map((label, index) => <Seat key={`${rowIndex}-${index}`} label={label} user={null} status="VACANTE" type="vocal"/>)}
+                                    </div>
+                                ))}
+                            </div>
+
+                             <div className="relative flex flex-col items-center justify-center w-full mt-8 py-8">
+                                <div className="relative z-10 w-full">
+                                    <div className="flex justify-between items-center w-full max-w-4xl mx-auto mb-4">
+                                        <div className="flex items-center gap-3">
+                                            {DELEGATE_LAYOUT.special.filter(s => s.side === 'left').map(s => <Seat key={s.role} label={s.role} type="special" {...getPositionAndUserByRole(s.role)} status={getVoterStatus(getPositionAndUserByRole(s.role).user)} style={{transform: `rotate(${s.angle}deg)`}} />)}
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            {DELEGATE_LAYOUT.special.filter(s => s.side === 'right').map(s => <Seat key={s.role} label={s.role} type="special" {...getPositionAndUserByRole(s.role)} status={getVoterStatus(getPositionAndUserByRole(s.role).user)} style={{transform: `rotate(${s.angle}deg)`}} />)}
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-center items-end gap-6 w-full max-w-2xl mx-auto">
+                                        {DELEGATE_LAYOUT.officers.map(officer => {
+                                             const { user } = getPositionAndUserByRole(officer.role);
+                                             return (
+                                                <React.Fragment key={officer.role}>
+                                                    <Seat label={officer.role} type="officer" user={user} status={getVoterStatus(user)} />
+                                                </React.Fragment>
+                                             )
+                                        })}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-4 bg-slate-800 rounded-lg ring-1 ring-white/10 lg:col-span-1">
+                <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg lg:col-span-1">
                     <div className="sticky top-24 space-y-6">
                         <div>
-                             <h3 className="text-lg font-semibold text-slate-200">Resultados en Vivo</h3>
+                             <h3 className="text-lg font-semibold text-slate-800">Resultados en Vivo</h3>
                               <div className="mt-2 space-y-2">
-                                <div className="flex items-center justify-between p-3 rounded-md bg-green-500/20 border border-green-500/30">
-                                    <span className="font-bold text-green-300">AFIRMATIVOS</span>
-                                    <span className="text-2xl font-bold text-green-300">{results.affirmative}</span>
+                                <div className="flex items-center justify-between p-3 rounded-md bg-green-100">
+                                    <span className="font-bold text-green-800">AFIRMATIVOS</span>
+                                    <span className="text-2xl font-bold text-green-800">{results.affirmative}</span>
                                 </div>
-                                <div className="flex items-center justify-between p-3 rounded-md bg-red-500/20 border border-red-500/30">
-                                    <span className="font-bold text-red-300">NEGATIVOS</span>
-                                    <span className="text-2xl font-bold text-red-300">{results.negative}</span>
+                                <div className="flex items-center justify-between p-3 rounded-md bg-red-100">
+                                    <span className="font-bold text-red-800">NEGATIVOS</span>
+                                    <span className="text-2xl font-bold text-red-800">{results.negative}</span>
                                 </div>
-                                <div className="flex items-center justify-between p-3 rounded-md bg-yellow-500/20 border border-yellow-500/30">
-                                    <span className="font-bold text-yellow-300">ABSTENCIONES</span>
-                                    <span className="text-2xl font-bold text-yellow-300">{results.abstention}</span>
+                                <div className="flex items-center justify-between p-3 rounded-md bg-yellow-100">
+                                    <span className="font-bold text-yellow-800">ABSTENCIONES</span>
+                                    <span className="text-2xl font-bold text-yellow-800">{results.abstention}</span>
                                 </div>
                             </div>
                         </div>
                         
                         <div>
-                             <h3 className="text-lg font-semibold text-slate-200">Mi Voto</h3>
+                             <h3 className="text-lg font-semibold text-slate-800">Mi Voto</h3>
                              {election.status === ElectionStatus.Closed ? (
-                                <div className="p-3 mt-2 text-center text-red-300 bg-red-500/20 rounded-lg border border-red-500/30">Votación Cerrada</div>
+                                <div className="p-3 mt-2 text-center text-red-800 bg-red-100 rounded-lg">Votación Cerrada</div>
                              ) : getVoterStatus(currentUser!) === 'AUSENTE' ? (
-                                <div className="p-3 mt-2 text-center text-slate-400 bg-slate-700 rounded-lg border border-slate-600">Has sido marcado como ausente.</div>
+                                <div className="p-3 mt-2 text-center text-slate-500 bg-slate-100 rounded-lg">Has sido marcado como ausente.</div>
                              ) : (
                                 <div className="mt-2 space-y-2">
                                     {[VoteChoice.Affirmative, VoteChoice.Negative, VoteChoice.Abstention].map(choice => (
                                         <button key={choice} onClick={() => handleVote(choice)} className={`w-full px-4 py-3 font-bold text-white transition-all rounded-md flex items-center justify-center
-                                            ${choice === VoteChoice.Affirmative ? 'bg-accent-green hover:bg-green-500' : ''}
-                                            ${choice === VoteChoice.Negative ? 'bg-accent-red hover:bg-rose-500' : ''}
-                                            ${choice === VoteChoice.Abstention ? 'bg-accent-amber hover:bg-amber-500 text-slate-900' : ''}
-                                            ${userVote === choice ? 'ring-4 ring-offset-2 ring-offset-slate-800 ring-white' : ''}`}>
+                                            ${choice === VoteChoice.Affirmative ? 'bg-green-500 hover:bg-green-600' : ''}
+                                            ${choice === VoteChoice.Negative ? 'bg-rose-500 hover:bg-rose-600' : ''}
+                                            ${choice === VoteChoice.Abstention ? 'bg-amber-400 hover:bg-amber-500 text-slate-900' : ''}
+                                            ${userVote === choice ? 'ring-4 ring-offset-2 ring-offset-white ring-sky-500' : ''}`}>
                                             {userVote === choice && <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"></path></svg>}
                                             {choice}
                                         </button>
@@ -195,13 +241,13 @@ const ElectionView: React.FC<ElectionViewProps> = ({ election: initialElection, 
                         </div>
                         
                         <div className="mt-6">
-                            <div className="border-b border-slate-700">
+                            <div className="border-b border-slate-200">
                                 <nav className="flex -mb-px space-x-4">
-                                    <button onClick={() => setAdminTab('pending')} className={`px-1 py-2 text-sm font-medium border-b-2 ${adminTab === 'pending' ? 'border-accent-green text-accent-green' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+                                    <button onClick={() => setAdminTab('pending')} className={`px-1 py-2 text-sm font-medium border-b-2 ${adminTab === 'pending' ? 'border-sky-500 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
                                         Pendientes ({pendingVoters.length})
                                     </button>
                                     {isAdmin && (
-                                        <button onClick={() => setAdminTab('absent')} className={`px-1 py-2 text-sm font-medium border-b-2 ${adminTab === 'absent' ? 'border-accent-green text-accent-green' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+                                        <button onClick={() => setAdminTab('absent')} className={`px-1 py-2 text-sm font-medium border-b-2 ${adminTab === 'absent' ? 'border-sky-500 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
                                             Ausentes
                                         </button>
                                     )}
@@ -210,17 +256,17 @@ const ElectionView: React.FC<ElectionViewProps> = ({ election: initialElection, 
                             <div className="mt-2 h-48 overflow-y-auto">
                                 {adminTab === 'pending' ? (
                                     <ul className="space-y-1">
-                                        {pendingVoters.map(user => <li key={user.id} className="p-1 text-sm text-slate-400">{user.nombreCompleto}</li>)}
+                                        {pendingVoters.map(user => <li key={user.id} className="p-1 text-sm text-slate-600">{user.nombreCompleto}</li>)}
                                         {pendingVoters.length === 0 && <p className="p-2 text-sm text-slate-500">Todos los presentes han votado.</p>}
                                     </ul>
                                 ) : (
                                     <ul className="space-y-1">
                                        {eligibleVoters.map(user => (
-                                           <li key={user.id} className="flex items-center justify-between p-1 text-sm text-slate-400">
+                                           <li key={user.id} className="flex items-center justify-between p-1 text-sm text-slate-600">
                                                <span>{user.nombreCompleto}</span>
                                                <label className="flex items-center cursor-pointer">
                                                    <span className="mr-2 text-xs">Ausente:</span>
-                                                   <input type="checkbox" checked={election.absentUserIds?.includes(user.id)} onChange={() => handleToggleAbsence(user.id)} className="w-4 h-4 rounded bg-slate-600 text-accent-green border-slate-500 focus:ring-accent-green" disabled={election.status === ElectionStatus.Closed} />
+                                                   <input type="checkbox" checked={election.absentUserIds?.includes(user.id)} onChange={() => handleToggleAbsence(user.id)} className="w-4 h-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" disabled={election.status === ElectionStatus.Closed} />
                                                </label>
                                            </li>
                                        ))}

@@ -8,13 +8,13 @@ interface DashboardProps {
 }
 
 const StatCard: React.FC<{ name: string, value: string | number, icon: string }> = ({ name, value, icon }) => (
-    <div className="p-6 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent-green/10">
+    <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-sky-500/20">
         <div className="flex items-start justify-between">
             <div className="flex flex-col">
-                <span className="text-sm font-medium text-slate-400">{name}</span>
-                <span className="text-3xl font-bold text-slate-100">{value}</span>
+                <span className="text-sm font-medium text-slate-500">{name}</span>
+                <span className="text-3xl font-bold text-slate-900">{value}</span>
             </div>
-            <div className="p-3 text-white bg-accent-green rounded-full shadow-lg">
+            <div className="p-3 text-white bg-gradient-to-br from-sky-500 to-cyan-400 rounded-full shadow-lg shadow-sky-500/30">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={icon}></path></svg>
             </div>
         </div>
@@ -59,8 +59,8 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="text-3xl font-bold text-slate-100">Bienvenido, {currentUser?.nombreCompleto}</h1>
-                <p className="mt-1 text-slate-400">Resumen del sistema del Centro de Estudiantes.</p>
+                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Bienvenido, {currentUser?.nombreCompleto}</h1>
+                <p className="mt-1 text-slate-500">Resumen del sistema del Centro de Estudiantes.</p>
             </div>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,19 +70,21 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
             </div>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                    <h2 className="text-xl font-semibold text-slate-200">Acciones Rápidas</h2>
-                    <div className="grid grid-cols-2 gap-4 mt-4 md:grid-cols-4">
-                        {quickLinks.map((link, index) => (
-                            <button key={index} onClick={() => setView(link.view)} className="flex flex-col items-center justify-center p-6 text-slate-300 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-all duration-300 hover:bg-slate-700 hover:text-accent-green hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent-green/10">
-                                <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={link.icon}></path></svg>
-                                <span className="font-medium text-center">{link.name}</span>
-                            </button>
-                        ))}
+                <div className="lg:col-span-2 space-y-8">
+                    <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
+                        <h2 className="text-xl font-semibold text-slate-800">Acciones Rápidas</h2>
+                        <div className="grid grid-cols-2 gap-4 mt-4 md:grid-cols-4">
+                            {quickLinks.map((link, index) => (
+                                <button key={index} onClick={() => setView(link.view)} className="flex flex-col items-center justify-center p-4 text-slate-600 bg-white/80 rounded-xl shadow-md transition-all duration-300 hover:bg-white hover:text-sky-600 hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/20">
+                                    <svg className="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={link.icon}></path></svg>
+                                    <span className="font-semibold text-center text-sm">{link.name}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    <div className="mt-8">
-                        <h2 className="text-xl font-semibold text-slate-200">Votaciones en Curso</h2>
+                    <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
+                        <h2 className="text-xl font-semibold text-slate-800">Votaciones en Curso</h2>
                         <div className="mt-4 space-y-4">
                             {activeElections.length > 0 ? activeElections.map(election => {
                                 const totalVoters = dataService.getUsers().filter(u => u.role !== Role.Estudiante && u.role !== Role.ProfesorAsesor).length;
@@ -90,46 +92,46 @@ const Dashboard: React.FC<DashboardProps> = ({ setView }) => {
                                 const votesCast = election.votes.length;
                                 const progress = votersPresent > 0 ? (votesCast / votersPresent) * 100 : 0;
                                 return (
-                                <div key={election.id} className="p-4 bg-slate-800 rounded-lg ring-1 ring-white/10">
+                                <div key={election.id} className="p-4 bg-white/80 rounded-lg shadow-inner">
                                     <div className="flex justify-between items-start">
                                         <div>
-                                            <p className="text-sm font-medium text-slate-300 truncate max-w-xs">{election.ordenDelDia}</p>
-                                            <div className="flex justify-between items-center text-xs text-slate-400 mt-2">
+                                            <p className="text-sm font-semibold text-slate-800 truncate max-w-xs">{election.ordenDelDia}</p>
+                                            <div className="flex justify-between items-center text-xs text-slate-500 mt-2">
                                                 <span>Participación: {votesCast}/{votersPresent}</span>
                                             </div>
-                                            <div className="w-full bg-slate-700 rounded-full h-1.5 mt-1">
-                                                <div className="bg-accent-green h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
+                                            <div className="w-full bg-slate-200 rounded-full h-1.5 mt-1">
+                                                <div className="bg-sky-500 h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
                                             </div>
                                         </div>
-                                        <button onClick={() => setView('elections')} className="ml-4 px-3 py-1 text-sm font-medium text-white transition-colors duration-200 rounded-md bg-accent-green hover:bg-green-500">
+                                        <button onClick={() => setView('elections')} className="ml-4 px-4 py-2 text-xs font-semibold text-white transition-all duration-200 rounded-lg shadow-md shadow-sky-500/30 bg-sky-600 hover:bg-sky-700 hover:-translate-y-px active:scale-95">
                                             Votar
                                         </button>
                                     </div>
                                 </div>
                             )}) : (
-                                <div className="p-6 mt-4 text-center bg-slate-800 rounded-lg ring-1 ring-white/10">
-                                    <p className="text-slate-400">No hay votaciones activas.</p>
+                                <div className="p-6 mt-4 text-center bg-white/70 rounded-lg shadow-inner">
+                                    <p className="text-slate-500">No hay votaciones activas.</p>
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
 
-                <div className="lg:col-span-1">
-                    <h2 className="text-xl font-semibold text-slate-200">Actividad Reciente</h2>
-                    <div className="mt-4 space-y-3">
+                <div className="lg:col-span-1 p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
+                    <h2 className="text-xl font-semibold text-slate-800">Actividad Reciente</h2>
+                    <ul className="mt-4 space-y-3">
                         {recentActivity.map((item: any) => (
-                            <div key={item.id} className="flex items-center p-3 bg-slate-800 rounded-lg ring-1 ring-white/10">
-                                <div className="p-2 mr-3 bg-slate-700 rounded-full text-accent-green">
+                            <li key={item.id} className="flex items-center p-3 bg-white/80 rounded-lg shadow-md hover:bg-white transition-colors duration-200">
+                                <div className="p-2 mr-3 bg-sky-100 rounded-full text-sky-600">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={activityIcon(item)}></path></svg>
                                 </div>
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-slate-300 truncate">{'title' in item ? item.title : item.name}</p>
-                                    <p className="text-xs text-slate-400">{'author' in item ? `Por ${item.author}` : item.category}</p>
+                                <div className="flex-1 overflow-hidden">
+                                    <p className="text-sm font-medium text-slate-800 truncate">{'title' in item ? item.title : item.name}</p>
+                                    <p className="text-xs text-slate-500">{'author' in item ? `Por ${item.author}` : item.category}</p>
                                 </div>
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             </div>
         </div>

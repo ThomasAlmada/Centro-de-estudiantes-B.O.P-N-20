@@ -24,6 +24,14 @@ const AppContent: React.FC = () => {
     const [selectedElection, setSelectedElection] = useState<Election | null>(null);
     const [isSidebarOpen, setSidebarOpen] = useState(true);
 
+    // State for persistent student filters
+    const [studentFilters, setStudentFilters] = useState({ curso: '', turno: '', modalidad: '' });
+    const [studentSearchTerm, setStudentSearchTerm] = useState('');
+    const [studentCurrentPage, setStudentCurrentPage] = useState(1);
+
+    // State for persistent user management search
+    const [userMgmtSearchTerm, setUserMgmtSearchTerm] = useState('');
+
     if (!currentUser) {
         return <Login />;
     }
@@ -48,7 +56,14 @@ const AppContent: React.FC = () => {
             case 'attendance':
                 return <Attendance />;
             case 'students':
-                return <Students />;
+                return <Students 
+                            filters={studentFilters}
+                            setFilters={setStudentFilters}
+                            searchTerm={studentSearchTerm}
+                            setSearchTerm={setStudentSearchTerm}
+                            currentPage={studentCurrentPage}
+                            setCurrentPage={setStudentCurrentPage}
+                        />;
             case 'news':
                 return <News />;
             case 'documents':
@@ -60,9 +75,11 @@ const AppContent: React.FC = () => {
             case 'downloads':
                 return <Downloads />;
             case 'userManagement':
-                // Double-check for safety, though handleSetView should prevent this
-                return PRESIDENT_ONLY_ROLES.includes(currentUser.role) 
-                    ? <UserManagement /> 
+                 return PRESIDENT_ONLY_ROLES.includes(currentUser.role) 
+                    ? <UserManagement
+                        searchTerm={userMgmtSearchTerm}
+                        setSearchTerm={setUserMgmtSearchTerm}
+                      /> 
                     : <Dashboard setView={handleSetView} />;
             default:
                 return <Dashboard setView={handleSetView} />;
@@ -70,11 +87,11 @@ const AppContent: React.FC = () => {
     };
 
     return (
-        <div className="flex h-screen bg-slate-900 font-sans">
+        <div className="flex h-screen bg-transparent font-sans">
             <Sidebar currentView={currentView} setView={handleSetView} isOpen={isSidebarOpen} setOpen={setSidebarOpen} />
-            <div className={`flex-1 flex flex-col transition-all duration-300 ${isSidebarOpen ? 'ml-64' : 'ml-20'}`}>
+            <div className={`flex-1 flex flex-col transition-all duration-300 ${isSidebarOpen ? 'ml-72' : 'ml-24'}`}>
                 <Header sidebarOpen={isSidebarOpen} toggleSidebar={() => setSidebarOpen(!isSidebarOpen)} />
-                <main className="flex-1 p-8 overflow-y-auto">
+                <main className="flex-1 p-6 md:p-10 overflow-y-auto">
                     {renderView()}
                 </main>
             </div>

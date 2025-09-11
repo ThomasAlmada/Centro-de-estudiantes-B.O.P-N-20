@@ -62,12 +62,12 @@ const Attendance: React.FC = () => {
     };
 
     return (
-        <div>
-            <h1 className="text-3xl font-bold text-slate-800">Gestión de Asistencia</h1>
-            <p className="mt-1 text-slate-600">Busca un estudiante por DNI para registrar su asistencia.</p>
+        <div className="space-y-6">
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Gestión de Asistencia</h1>
+            <p className="mt-1 text-slate-500">Busca un estudiante por DNI para registrar su asistencia.</p>
 
-            <div className="grid grid-cols-1 gap-8 mt-6 md:grid-cols-2">
-                <div className="p-6 bg-white rounded-lg shadow-md">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
                     <h2 className="text-xl font-semibold text-slate-800">Registrar Asistencia</h2>
                     <form onSubmit={handleSearch} className="mt-4 space-y-4">
                         <div>
@@ -77,12 +77,12 @@ const Attendance: React.FC = () => {
                                     type="text"
                                     name="dni"
                                     id="dni"
-                                    className="block w-full border-slate-300 rounded-l-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                                    className="block w-full text-slate-900 bg-white/80 border border-slate-300 rounded-l-lg shadow-sm focus:ring-2 focus:ring-sky-400 focus:border-transparent sm:text-sm"
                                     placeholder="Ingrese DNI sin puntos"
                                     value={dni}
                                     onChange={(e) => setDni(e.target.value)}
                                 />
-                                <button type="submit" className="inline-flex items-center px-4 py-2 text-sm font-medium text-white transition-colors duration-200 border border-transparent rounded-r-md bg-primary-600 hover:bg-primary-700">
+                                <button type="submit" className="inline-flex items-center px-4 py-2 text-sm font-medium text-white transition-colors duration-200 border border-transparent rounded-r-lg bg-sky-600 hover:bg-sky-700 active:scale-95">
                                     Buscar
                                 </button>
                             </div>
@@ -91,21 +91,21 @@ const Attendance: React.FC = () => {
                     {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
                     
                     {foundUser && (
-                        <div className="p-4 mt-6 border border-slate-200 rounded-lg">
+                        <div className="p-4 mt-6 bg-white/80 border border-slate-200 rounded-lg shadow-inner">
                             <h3 className="font-semibold text-slate-900">{foundUser.nombreCompleto}</h3>
                             <p className="text-sm text-slate-500">{foundUser.curso} - {foundUser.modalidad}</p>
                             <p className="mt-2 text-sm text-slate-500">Asistencias registradas: {foundUser.asistencias?.length || 0}</p>
-                            <button onClick={handleRegisterAttendance} className="w-full px-4 py-2 mt-4 text-sm font-medium text-white transition-colors duration-200 bg-green-600 border border-transparent rounded-md hover:bg-green-700">
+                            <button onClick={handleRegisterAttendance} className="w-full px-4 py-2 mt-4 text-sm font-medium text-white transition-all duration-200 bg-green-600 border border-transparent rounded-lg shadow-md hover:bg-green-700 active:scale-95 hover:-translate-y-px">
                                 Confirmar Asistencia
                             </button>
                         </div>
                     )}
                 </div>
 
-                <div className="p-6 bg-white rounded-lg shadow-md">
+                <div className="p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
                     <h2 className="text-xl font-semibold text-slate-800">Estadísticas de Asistencia</h2>
                     <p className="mt-1 text-sm text-slate-500">Porcentaje de asistencia de los delegados.</p>
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-4 space-y-4">
                         {allUsers.filter(u => u.role === Role.Delegado || ADMIN_ROLES.includes(u.role))
                          .map(user => (
                             <div key={user.id}>
@@ -113,8 +113,8 @@ const Attendance: React.FC = () => {
                                     <span className="text-sm font-medium text-slate-700">{user.nombreCompleto} ({user.curso})</span>
                                     <span className="text-sm font-medium text-slate-500">{getAttendancePercentage(user)}%</span>
                                 </div>
-                                <div className="w-full bg-slate-200 rounded-full h-2.5">
-                                    <div className="bg-primary-600 h-2.5 rounded-full" style={{ width: `${getAttendancePercentage(user)}%` }}></div>
+                                <div className="w-full bg-slate-200/80 rounded-full h-2.5">
+                                    <div className="bg-sky-500 h-2.5 rounded-full" style={{ width: `${getAttendancePercentage(user)}%` }}></div>
                                 </div>
                             </div>
                         ))}

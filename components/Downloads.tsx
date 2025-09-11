@@ -18,24 +18,24 @@ const Downloads: React.FC = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold text-slate-100">Descargas</h1>
-                <p className="mt-1 text-slate-400">Accede a imágenes oficiales, afiches, y otros diseños para imprimir o difundir.</p>
+                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Descargas</h1>
+                <p className="mt-1 text-slate-500">Accede a imágenes oficiales, afiches, y otros diseños para imprimir o difundir.</p>
             </div>
 
             {downloads.length > 0 ? (
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {downloads.map(item => (
-                        <div key={item.id} className="flex flex-col p-6 bg-slate-800 rounded-lg ring-1 ring-white/10 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent-green/10">
+                        <div key={item.id} className="flex flex-col p-6 bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-sky-500/20">
                              <div className="flex items-center">
-                                <div className="p-3 mr-4 text-accent-green bg-accent-green/20 rounded-full">
+                                <div className="p-3 mr-4 text-sky-600 bg-sky-100 rounded-full">
                                     <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={typeIcons[item.type]}></path></svg>
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-semibold text-slate-200">{item.name}</h3>
-                                    <p className="text-sm text-slate-400">{item.description}</p>
+                                    <h3 className="text-lg font-semibold text-slate-800">{item.name}</h3>
+                                    <p className="text-sm text-slate-500">{item.description}</p>
                                 </div>
                             </div>
-                            <a href={item.url} download className="flex items-center justify-center w-full px-4 py-2 mt-6 font-medium text-white transition-colors duration-200 rounded-md bg-accent-green hover:bg-green-500">
+                            <a href={item.url} download className="flex items-center justify-center w-full px-4 py-2 mt-6 font-semibold text-white transition-all duration-200 rounded-lg shadow-md shadow-sky-500/30 bg-sky-600 hover:bg-sky-700 hover:-translate-y-px active:scale-95">
                                  Descargar
                                  <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             </a>
@@ -43,9 +43,9 @@ const Downloads: React.FC = () => {
                     ))}
                 </div>
             ) : (
-                 <div className="flex flex-col items-center justify-center p-12 mt-6 text-center bg-slate-800 rounded-lg ring-1 ring-white/10">
-                     <svg className="w-16 h-16 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                     <h3 className="mt-4 text-xl font-semibold text-slate-300">No hay archivos para descargar</h3>
+                 <div className="flex flex-col items-center justify-center p-12 mt-6 text-center bg-white/60 backdrop-blur-xl border border-white rounded-2xl shadow-lg">
+                     <svg className="w-16 h-16 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                     <h3 className="mt-4 text-xl font-semibold text-slate-700">No hay archivos para descargar</h3>
                      <p className="mt-1 text-slate-500">Cuando se suban nuevos materiales, aparecerán aquí.</p>
                 </div>
             )}

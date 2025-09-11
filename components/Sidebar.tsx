@@ -17,13 +17,13 @@ const NavItem: React.FC<{item: any; currentView: View; setView: (view: View) => 
         <li className="relative group">
             <button 
                 onClick={() => setView(item.id as View)} 
-                className={`flex items-center w-full p-3 my-1 rounded-md transition-all duration-200 ${currentView === item.id ? 'bg-accent-green text-white shadow-lg' : 'text-slate-300 hover:bg-slate-700 hover:text-white'}`}
+                className={`flex items-center w-full p-3 my-1 rounded-lg font-medium transition-all duration-200 ${currentView === item.id ? 'bg-sky-600 text-white shadow-lg shadow-sky-500/40' : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-800'}`}
             >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon}></path></svg>
-                <span className={`ml-4 transition-opacity duration-200 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{item.label}</span>
+                <svg className="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.icon}></path></svg>
+                <span className={`ml-4 font-semibold transition-opacity duration-200 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{item.label}</span>
             </button>
             {!isOpen && (
-                 <div className="absolute left-full ml-4 px-2 py-1 text-sm bg-slate-700 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
+                 <div className="absolute left-full ml-4 px-2 py-1 text-sm bg-slate-800 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
                     {item.label}
                 </div>
             )}
@@ -53,13 +53,13 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setView, isOpen }) => {
     });
 
     return (
-        <div className={`fixed top-0 left-0 h-full bg-slate-800 text-slate-200 flex flex-col transition-all duration-300 shadow-2xl z-30 ${isOpen ? 'w-64' : 'w-20'}`}>
-            <div className={`flex items-center ${isOpen ? 'p-4' : 'py-4 justify-center'} border-b border-slate-700/50 h-16 flex-shrink-0`}>
-                <img src={bop20Logo} alt="Logo" className="w-10 h-10 bg-slate-200 rounded-full p-1" />
-                {isOpen && <span className="ml-3 text-lg font-bold text-slate-100">CEBOP N°20</span>}
+        <div className={`fixed top-0 left-0 h-full bg-white/80 backdrop-blur-xl text-slate-800 flex flex-col transition-all duration-300 shadow-2xl z-30 ${isOpen ? 'w-72' : 'w-24'}`}>
+            <div className={`flex items-center ${isOpen ? 'px-6' : 'py-4 justify-center'} border-b border-slate-900/10 h-20 flex-shrink-0`}>
+                <img src={bop20Logo} alt="Logo" className="w-12 h-12" />
+                {isOpen && <span className="ml-4 text-xl font-bold text-slate-800">CEBOP N°20</span>}
             </div>
             <nav className="flex-1 mt-4 overflow-y-auto">
-                <ul className="px-2">
+                <ul className="px-4">
                     {filteredNavItems.map(item => (
                        <NavItem key={item.id} item={item} currentView={currentView} setView={setView} isOpen={isOpen} />
                     ))}

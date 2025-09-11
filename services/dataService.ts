@@ -90,34 +90,48 @@ const dataService = {
     },
     
     getRecentActivity: (): (NewsArticle | Document)[] => {
-        const news = dataService.getNews().slice(0, 3).map(n => ({...n, type: 'news'}));
-        const docs = dataService.getDocuments().slice(0, 3).map(d => ({...d, type: 'document'}));
+        const news = dataService.getNews().slice(0, 3);
+        const docs = dataService.getDocuments().slice(0, 2);
         
-        const combined = [...news, ...docs];
-
-        // Assuming docs don't have a date, we can sort news first, or just interleave.
-        // For simplicity, showing latest news first. A proper implementation would need dates on docs.
-        return combined.slice(0, 4); 
+        // This simple combination assumes documents have a date-like relevance.
+        // A more robust solution might require creation dates on documents.
+        return [...news, ...docs]
+            .sort((a,b) => ('date' in b ? new Date(b.date).getTime() : 0) - ('date' in a ? new Date(a.date).getTime() : 0))
+            .slice(0, 5);
     },
 
     // --- Positions ---
     getPositions: (): Position[] => {
         const mainPositions = dataService._getData<Position>(DATA_KEYS.POSITIONS);
         const users = dataService.getUsers();
+        const delegates = users.filter(u => u.role === Role.Delegado);
         
-        const allDelegateCourses = DELEGATE_LAYOUT.flat();
-        const delegatePositions: Position[] = allDelegateCourses.map(course => {
-            const user = users.find(u => u.role === Role.Delegado && u.curso === course);
-            return {
-                cargo: `Delegado ${course}`,
-                user: user || null,
-                tareas: user ? ["Representar al curso", "Tomar asistencia"] : ["Posición vacante"],
-            };
-        });
+        const delegatePositions: Position[] = [];
+        const assignedDelegates = new Set<number>();
 
+        const allDelegateSeats = DELEGATE_LAYOUT.delegates.flat();
+        
+        allDelegateSeats.forEach((course) => {
+            const unassignedDelegateForCourse = delegates.find(
+                d => d.curso === course && !assignedDelegates.has(d.id)
+            );
+
+            let user: User | null = null;
+            if (unassignedDelegateForCourse) {
+                user = unassignedDelegateForCourse;
+                assignedDelegates.add(user.id);
+            }
+            
+            delegatePositions.push({
+                cargo: `Delegado ${course}`,
+                user: user,
+                tareas: user ? ["Representar al curso", "Tomar asistencia"] : ["Posición vacante"],
+            });
+        });
+        
         const updatedMainPositions = mainPositions.map(p => ({
             ...p, 
-            user: users.find(u => u.role === p.cargo) || null 
+            user: users.find(u => u.role === p.cargo as Role) || null 
         }));
 
         return [...updatedMainPositions, ...delegatePositions];
